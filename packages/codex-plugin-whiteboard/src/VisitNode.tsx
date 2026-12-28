@@ -5,13 +5,19 @@ import type { VisitNode as Visit } from "./types";
 
 export const FillDraftContext = createContext<(text: string) => void>(fillDraft);
 
+const cardBackground = {
+  Task: "bg-white",
+  Vision: "bg-[#fffcc8]",
+  Wish: "bg-[#d8ffd8]",
+};
+
 export function VisitNode({ data, selected }: NodeProps<Visit>) {
   const appendCard = useContext(FillDraftContext);
   const accented = data.highlight || selected;
   return (
     <article
       className={`flex w-[360px] flex-col gap-2 rounded-xl border px-3 pb-3 pt-4 text-slate-800 shadow-sm
-        ${data.kind === "Vision" ? "bg-[#fffcc8]" : "bg-white"}
+        ${cardBackground[data.kind]}
         ${accented ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-300 hover:border-slate-400"}`}
     >
       <header className="relative -mx-3 pl-[18px] pr-3">

@@ -8,6 +8,11 @@ import type { Canvas, VisitNode as Visit } from "./types";
 
 const DEFAULT_ZOOM = 0.75;
 const nodeTypes = { visit: VisitNode };
+const miniMapColors = {
+  Task: "#94a3b8",
+  Vision: "#ffd304",
+  Wish: "#4ade80",
+};
 const edgeOptions = {
   type: "smoothstep",
   markerEnd: { type: MarkerType.ArrowClosed, color: "#94a3b8" },
@@ -47,7 +52,7 @@ export function Whiteboard({ nodes, edges }: Canvas) {
       <Background variant={BackgroundVariant.Dots} gap={20} size={1.5} color="#cbd5e1" />
       <MiniMap<Visit>
         pannable
-        nodeColor={node => node.data.highlight ? "#2563eb" : node.data.kind === "Vision" ? "#ffd304" : "#94a3b8"}
+        nodeColor={node => node.data.highlight ? "#2563eb" : miniMapColors[node.data.kind]}
         maskColor="rgba(241,245,249,0.55)"
         maskStrokeColor="#2563eb"
         maskStrokeWidth={2}

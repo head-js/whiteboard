@@ -7,7 +7,7 @@ export interface WhiteboardNode {
   Description: Record<string, string[] | null>;
   Progress: string;
   Session: string;
-  Type: "Task" | "Vision";
+  Type: "Task" | "Vision" | "Wish";
 }
 
 export interface WhiteboardEdge {

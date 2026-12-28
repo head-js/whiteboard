@@ -18,7 +18,7 @@ func (p *WhiteboardPlugin) Name() string {
 }
 
 func (p *WhiteboardPlugin) Version() string {
-	return "2.7.1.2"
+	return "2.9.1.0"
 }
 
 func (p *WhiteboardPlugin) Init() error {

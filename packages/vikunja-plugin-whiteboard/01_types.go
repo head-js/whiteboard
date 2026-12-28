@@ -7,6 +7,7 @@ type VisitNodeType string
 const (
 	VisitNodeTypeTask   VisitNodeType = "Task"
 	VisitNodeTypeVision VisitNodeType = "Vision"
+	VisitNodeTypeWish   VisitNodeType = "Wish"
 )
 
 type Workspace struct {

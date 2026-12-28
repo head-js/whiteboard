@@ -30,7 +30,7 @@ function estimatedHeight({ data }: VisitNode) {
 function visitNode(raw: WhiteboardNode, highlight: string): VisitNode {
   const { Id, Title, Type, Workspace, Description, Progress, Session } = raw;
   if (!Id || ![Id, Title, Workspace, Progress, Session].every(value => typeof value === "string")
-    || (Type !== "Task" && Type !== "Vision")
+    || (Type !== "Task" && Type !== "Vision" && Type !== "Wish")
     || !Description || typeof Description !== "object" || Array.isArray(Description)) {
     throw new Error(`节点数据无效：${Id}`);
   }

@@ -16,14 +16,19 @@ const workspacePriorityBase = 200 * 65536
 const (
 	visitNodeTaskColor   = "FFFFFF"
 	visitNodeVisionColor = "FFFCC8"
+	visitNodeWishColor   = "D8FFD8"
 )
 
 func visitNodeTypeFromColor(color string) VisitNodeType {
 	color = translatorstrings.ToUpper(translatorstrings.TrimPrefix(color, "#"))
-	if color == visitNodeVisionColor {
+	switch color {
+	case visitNodeVisionColor:
 		return VisitNodeTypeVision
+	case visitNodeWishColor:
+		return VisitNodeTypeWish
+	default:
+		return VisitNodeTypeTask
 	}
-	return VisitNodeTypeTask
 }
 
 func visitNodeTypeToColor(nodeType VisitNodeType) (string, error) {
@@ -32,8 +37,10 @@ func visitNodeTypeToColor(nodeType VisitNodeType) (string, error) {
 		return visitNodeTaskColor, nil
 	case VisitNodeTypeVision:
 		return visitNodeVisionColor, nil
+	case VisitNodeTypeWish:
+		return visitNodeWishColor, nil
 	default:
-		return "", translatorerrors.New("Type must be Task or Vision")
+		return "", translatorerrors.New("Type must be Task, Vision or Wish")
 	}
 }
 
