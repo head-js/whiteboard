@@ -1,0 +1,8 @@
+packages:
+  - "packages/*"
+
+lockfile: true
+sharedWorkspaceLockfile: false
+
+allowBuilds:
+  esbuild: true

@@ -1,0 +1,10 @@
+{
+  "name": "codex-plugin-whiteboard",
+  "version": "0.0.1",
+  "description": "A static whiteboard page.",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Whiteboard",
+    "defaultPrompt": ["打开白板 HTML 页面"]
+  }
+}
