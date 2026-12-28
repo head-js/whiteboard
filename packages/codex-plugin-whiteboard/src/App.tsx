@@ -1,27 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { connectDesktop, type ReloadResult } from "./desktop";
-import { getNodes, type WhiteboardNode } from "./service";
+import { version } from "../package.json";
+import { connectDesktop, fillDraft } from "./desktop";
+import { getBoard } from "./service";
+import type { Canvas, ReloadArgs } from "./types";
+import { FillDraftContext } from "./VisitNode";
+import { Whiteboard } from "./Whiteboard";
+import { deriveBoard } from "./whiteboardLayout";
 
-const embedded = window.parent !== window;
+type View = Canvas & { highlight: string; revision: number };
 
 export default function App() {
-  const [ready, setReady] = useState(!embedded);
-  const [nodes, setNodes] = useState<WhiteboardNode[]>([]);
-  const [status, setStatus] = useState("");
+  const [view, setView] = useState<View | null>(null);
+  const [status, setStatus] = useState("正在连接 Codex Desktop…");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const pending = useRef(false);
 
-  const loadNodes = useCallback(async () => {
-    if (pending.current) throw new Error("正在读取节点，请稍后重试");
+  const reload = useCallback(async ({ highlight }: ReloadArgs) => {
+    if (typeof highlight !== "string" || !highlight.trim()) throw new Error("缺少当前 Project 名称 highlight");
+    if (pending.current) throw new Error("白板正在刷新，请稍后重试");
     pending.current = true;
     setLoading(true);
-    setStatus("正在读取节点…");
+    setError("");
+    setStatus("正在加载白板…");
     try {
-      const result = await getNodes();
-      setStatus(result.length ? "" : "暂无节点");
-      return result;
+      const board = await getBoard();
+      const canvas = deriveBoard(board, highlight);
+      setView(current => ({ ...canvas, highlight, revision: (current?.revision ?? 0) + 1 }));
+      setStatus(canvas.nodes.length ? "" : "暂无节点");
+      return board;
     } catch (error) {
-      setStatus("刷新失败：" + (error instanceof Error ? error.message : String(error)));
+      setStatus("");
+      setError("刷新失败：" + (error instanceof Error ? error.message : String(error)));
       throw error;
     } finally {
       pending.current = false;
@@ -29,48 +39,42 @@ export default function App() {
     }
   }, []);
 
-  async function onRefreshClick() {
-    try {
-      setNodes(await loadNodes());
-    } catch (error) {
-      console.error(error);
-    }
+  useEffect(() => connectDesktop({
+    onReady: () => setStatus("等待 Agent 加载白板…"),
+    onError: message => { setStatus(""); setError(message); },
+    reload,
+  }), [reload]);
+
+  function appendCard(text: string) {
+    setError("");
+    fillDraft(text).catch(error => setError("填入草稿失败：" + error.message));
   }
 
-  useEffect(() => {
-    if (!embedded) return;
-
-    async function reload(): Promise<ReloadResult> {
-      const nodes = await loadNodes();
-      setNodes(nodes);
-      return { nodes, edges: [] };
-    }
-
-    return connectDesktop({
-      onReady: () => setReady(true),
-      onError: setStatus,
-      reload,
-    });
-  }, [loadNodes]);
-
   return (
-    <main className="px-5 text-sm">
-      <header className="flex items-center gap-3 py-4">
-        <strong>Whiteboard</strong>
+    <main className="relative h-dvh w-full overflow-hidden text-sm" aria-busy={loading}>
+      <header className="absolute left-4 top-4 z-10 flex max-w-[calc(100%-7rem)] items-center gap-3 rounded-xl border border-slate-200 bg-white py-1 pl-4 pr-1 shadow-sm">
+        <strong className="truncate font-semibold" title={`Whiteboard ${version}`}>Whiteboard</strong>
         <button
           id="refresh"
-          className="btn btn-sm h-9 rounded-lg border-[#d5dbe3] bg-white px-4 font-normal"
+          className="btn btn-ghost btn-sm font-normal"
           type="button"
-          disabled={!ready || loading}
-          onClick={onRefreshClick}
+          disabled={!view || loading}
+          onClick={() => view && reload({ highlight: view.highlight }).catch(console.error)}
         >
-          刷新
+          {loading ? "刷新中…" : "刷新"}
         </button>
       </header>
-      <p role="status">{status}</p>
-      <ul id="nodes" className="list-disc pl-5 leading-[1.8]">
-        {nodes.map(node => <li key={node.Id}>{node.Id} · {node.Title}</li>)}
-      </ul>
+      {(error || status) && (
+        <p role={error ? "alert" : "status"} className={`absolute left-1/2 z-10 w-max max-w-[90%] -translate-x-1/2 rounded-lg bg-white px-4 py-2 shadow-sm
+          ${view?.nodes.length ? "top-20" : "top-1/2"} ${error ? "text-red-700" : "text-slate-600"}`}>
+          {error || status}
+        </p>
+      )}
+      {view && view.nodes.length > 0 && (
+        <FillDraftContext.Provider value={appendCard}>
+          <Whiteboard key={view.revision} nodes={view.nodes} edges={view.edges} />
+        </FillDraftContext.Provider>
+      )}
     </main>
   );
 }

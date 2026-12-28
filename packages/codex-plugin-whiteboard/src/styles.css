@@ -3,7 +3,31 @@
 @tailwind utilities;
 
 body {
-  min-height: 100dvh;
-  background: radial-gradient(#d5dbe3 1px, transparent 1px) 0 0 / 20px 20px #fafbfc;
-  color: #233044;
+  @apply bg-slate-50 text-slate-800;
+}
+
+.react-flow {
+  --xy-edge-stroke: #94a3b8;
+  --xy-edge-stroke-selected: #2563eb;
+  --xy-edge-stroke-width: 1.5;
+}
+
+.react-flow .react-flow__minimap,
+.react-flow .react-flow__controls {
+  @apply overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm;
+}
+
+.react-flow .react-flow__controls-button {
+  @apply h-8 w-8 text-slate-600;
+}
+
+.react-flow .react-flow__minimap {
+  @apply mb-6;
+}
+
+@media (max-width: 540px), (max-height: 540px) {
+  .react-flow .react-flow__minimap svg {
+    width: 120px;
+    height: 90px;
+  }
 }

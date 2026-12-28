@@ -11,10 +11,16 @@ from mcp.server import MCPServer
 
 mcp = MCPServer(
     "codex-plugin-whiteboard",
-    version="0.0.1",
+    version="0.0.2",
     instructions=(
-        "当用户通过 @Whiteboard 唤起插件时，默认在当前 Thread 中全屏打开白板，并保留当前 Project。"
-        "即使消息只有 @Whiteboard，也请直接调用一次 open_whiteboard，参数为 {}，无需追问。"
+        "当用户要求打开白板（包括只发送 @Whiteboard）时，无需追问，按以下步骤在当前 Thread 和 Project 内打开并绘制。"
+        "先用 Codex Desktop 的 list_threads 按当前 Thread ID 查找 projectId，再用 list_projects 按 projectId 查到 label。"
+        "使用当前 Thread 的准确 ID（如环境变量 CODEX_THREAD_ID），不能假定列表首项就是当前 Thread。"
+        "若当前 Thread 无所属 Project 或无法取得 label，请说明原因并停止，不猜测目录名。"
+        "取得 label 后调用一次 open_whiteboard({})，然后通过浏览器控制工具定位本次打开的 mcpapps 页面会话，"
+        "发现该页面的 WebMCP 工具，用实际发现的完整工具名调用 reload，参数为 {\"highlight\": 当前 Project 的 label 原值}。"
+        "后续对话要求刷新时，在当前白板页面上再次调用 reload，传入同一 Project 的 label，无需重新打开。"
+        "页面会自行加载节点和边。以 reload 的实际结果确认绘制，失败时报告错误。"
         "如果用户另有明确指示，请遵循用户的指示。"
     ),
 )
@@ -39,7 +45,7 @@ DISPLAY = {"availableDisplayModes": ["fullscreen"], "preferredDisplayMode": "ful
     },
 )
 def open_whiteboard() -> str:
-    """Open the whiteboard HTML page in the current thread."""
+    """打开当前 Thread 的白板。打开后须在该页面调用 WebMCP reload，传入当前 Project 的 label 作为 highlight。"""
     return "Whiteboard"
 
 
